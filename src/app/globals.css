@@ -1,26 +1,198 @@
 @import "tailwindcss";
 
+/*
+ * ChessOS design tokens — "the private chess training room".
+ * Dark only, by design. Every colour in components comes from these tokens.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #101210;
+  --surface-1: #181c19;
+  --surface-2: #202520;
+  --surface-3: #282e29;
+  --line: #30382f;
+  --line-soft: #252b25;
+  --text: #eae7dc;
+  --text-2: #a7aa9f;
+  --text-3: #7c8076;
+  --accent: #a6b58b;
+  --accent-deep: #52694b;
+  --brass: #c5a66a;
+  --danger: #c56f68;
+  --success: #89a77c;
+
+  /* Board */
+  --sq-light: #c9c6b4;
+  --sq-dark: #6f8466;
+
+  /* Depth: one light source, top-left. */
+  --shadow-1: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 16px -6px rgb(0 0 0 / 0.55), 0 2px 4px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -16px rgb(0 0 0 / 0.7), 0 6px 12px rgb(0 0 0 / 0.35);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-std: 260ms;
+  --dur-slow: 420ms;
+
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-brass: var(--brass);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+
+  --font-display: var(--font-instrument), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type scale (1.25 ratio, display steps larger). */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-display-sm: 2rem;
+  --text-display-sm--line-height: 1.05;
+  --text-display: 2.75rem;
+  --text-display--line-height: 1;
+  --text-display-lg: 3.75rem;
+  --text-display-lg--line-height: 0.95;
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A faint felt-like grain so large dark areas are not flat. Pure CSS. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgb(166 181 139 / 0.05), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgb(197 166 106 / 0.03), transparent 60%);
+}
+
+::selection {
+  background: rgb(166 181 139 / 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---- Reusable surface + type primitives ---- */
+@layer components {
+  .surface {
+    background: var(--surface-1);
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-1);
+    border-radius: var(--radius-lg);
+  }
+  .surface-raised {
+    background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-2);
+    border-radius: var(--radius-lg);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .hairline {
+    border-color: var(--line-soft);
+  }
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Entrance: content is visible immediately; motion is a short settle only. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.settle {
+  animation: settle var(--dur-slow) var(--ease-out) both;
+}
+.settle-1 { animation-delay: 40ms; }
+.settle-2 { animation-delay: 80ms; }
+.settle-3 { animation-delay: 120ms; }
+.settle-4 { animation-delay: 160ms; }
+
+@keyframes pulse-ring {
+  from { box-shadow: 0 0 0 0 rgb(166 181 139 / 0.45); }
+  to { box-shadow: 0 0 0 10px rgb(166 181 139 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Board presentation ---- */
+.cb-frame {
+  background: linear-gradient(160deg, #2a302a 0%, #1b1f1b 55%, #151815 100%);
+  border: 1px solid #333b32;
+}
+.cb-frame::after {
+  /* thin inner bevel so the board sits "in" the frame */
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 3px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.04);
+}
+/* Slightly dimensional pieces: one soft contact shadow, one top light. */
+#chessos-board-board svg,
+[id^="chessos-board"] svg {
+  filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.38)) drop-shadow(0 0.5px 0 rgb(255 255 255 / 0.08));
 }
